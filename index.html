@@ -3126,6 +3126,7 @@ select {
 }
 
 
+.readonly-share [data-form="log"],
 .readonly-share [data-action="quick-add"],
 .readonly-share [data-action="export-json"],
 .readonly-share [data-action="dl-open"],
@@ -3196,7 +3197,7 @@ window.__SNAPSHOT__ = {
   "version": 1,
   "meta": {
     "createdAt": "2026-11-26T08:20:00.000Z",
-    "updatedAt": "2026-12-31T13:43:35.979508"
+    "updatedAt": "2026-12-31T09:15:18.297Z"
   },
   "hot": [
     {
@@ -9346,11 +9347,11 @@ window.__SNAPSHOT__ = {
       "bgm": "张艺兴版《rule》、backseat、red女团歌、王子浩的歌",
       "link": "",
       "detail": "",
-      "status": "待推进",
+      "status": "已完成",
       "business": false,
       "blockers": "",
       "learned": "学到了如何快速导入工程（一整个大文件夹）",
-      "updatedAt": "2026-12-30T12:16:12.483Z"
+      "updatedAt": "2026-12-31T09:15:18.297Z"
     },
     {
       "id": "mya3p7iqqmb68",
@@ -9944,6 +9945,7 @@ function viewOverview() {
   const tdMonth = db.teardowns.filter((t) => inRange(t.date, p)).length;
   const openTodos = db.todos.filter((t) => !t.done);
   const recent = [...db.teardowns].sort(byDateDesc).slice(0, 4);
+  const recentLogs = [...db.logs].sort(byDateDesc).slice(0, 5);
   const streak = calcStreak();
   const pct = hotToday.length ? Math.round((hotDone / hotToday.length) * 100) : 0;
 
@@ -9952,6 +9954,7 @@ function viewOverview() {
     { k: '本月拆解', v: tdMonth, s: '精拆才算数' },
     { k: 'BGM 库存', v: db.bgm.length, s: '按情绪归档' },
     { k: '连续记录', v: streak, s: '天' },
+    { k: '累计日志', v: db.logs.length, s: '条记录' },
     { k: '待办', v: openTodos.length, s: '件未完成' },
   ];
 
@@ -10020,6 +10023,27 @@ function viewOverview() {
           : `<div class="empty" style="padding:28px 10px"><strong>还没有拆解</strong>从今日热点点「去拆解」开始</div>`
       }
     </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>最近工作日志</h2><a href="#/log">全部 →</a></div>
+    ${
+      recentLogs.length
+        ? `<div class="list">${recentLogs
+            .map((l) => {
+              const first = String(l.produced || '').split('\n').filter((s) => s.trim())[0] || '（无产出记录）';
+              const st = l.status || '待推进';
+              const stKey = st === '已完成' ? 'done' : st === '待修改' ? 'revise' : 'todo';
+              return `<div class="list-item" data-action="log-view" data-id="${esc(l.id)}" data-date="${esc(l.date)}" style="cursor:pointer">
+                <div class="grow">
+                  <div class="todo-text">${esc(first)}</div>
+                  <div class="todo-meta"><span>${esc(l.date)}</span><span class="log-status ${stKey}">${esc(st)}</span></div>
+                </div>
+              </div>`;
+            })
+            .join('')}</div>`
+        : `<div class="empty" style="padding:28px 10px"><strong>还没有工作日志</strong>去日志里记第一笔</div>`
+    }
   </div>
 
   <div class="card">
